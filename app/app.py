@@ -12,6 +12,7 @@ from datetime import date
 from decimal import Decimal as D
 
 import streamlit as st
+import plotly.graph_objects as go
 
 from nextempo import demo_arroz as d, forecast as fc
 from nextempo.optimizer import construir_plan, Opciones
@@ -48,3 +49,25 @@ with st.sidebar:
     fecha = st.selectbox("Desembolso", list(d.DESEMBOLSOS.keys()))
 
 r = calcular(d.DESEMBOLSOS[fecha], factor, monto)
+prod = r["prod"]
+ing = r["ingresos"]
+fechas = r["fechas"]
+
+st.subheader("1. Ciclo de ingresos por cuota (P10 / P50 / P90)")
+fig = go.Figure()
+etiquetas = [f.isoformat() for f in fechas]
+fig.add_trace(go.Scatter(x=etiquetas, y=[float(x) for x in ing.p90], name="P90",
+                         line=dict(color="#7fb3d5", dash="dot")))
+fig.add_trace(go.Scatter(x=etiquetas, y=[float(x) for x in ing.p50], name="P50 (base)",
+                         line=dict(color="#1f618d", width=3)))
+fig.add_trace(go.Scatter(x=etiquetas, y=[float(x) for x in ing.p10], name="P10 (estres)",
+                         line=dict(color="#aed6f1", dash="dot"), fill="tonexty",
+                         fillcolor="rgba(127,179,213,0.15)"))
+fig.update_layout(yaxis_title="Ingresos por periodo (S/)", xaxis_title="Fecha de pago",
+                  height=380, margin=dict(t=20))
+st.plotly_chart(fig, width="stretch")
+
+st.subheader("2. Comparacion de planes")
+st.caption(f"Monto S/ {monto:,} · tope de cuota {float(prod.factor_asesor):.0%} de la utilidad neta "
+           f"· TEA {float(prod.tea):.2%}")
+st.dataframe(d.tabla_planes(r), width="stretch", hide_index=True)
