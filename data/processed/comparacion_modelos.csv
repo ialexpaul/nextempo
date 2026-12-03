@@ -1,0 +1,15 @@
+modelo,pinball_validacion,pinball_prueba,mae_prueba,mape_sin_ceros_prueba,cobertura_prueba,perfil,elegido
+indice_simple,0.0463,0.063962,0.213642,19.761752,54.166667,arroz,False
+lightgbm,0.04485,0.084929,0.2401,23.265723,33.333333,arroz,False
+random_forest_2,0.042828,0.070131,0.210021,17.250785,62.5,arroz,False
+random_forest_3,0.041625,0.063379,0.227314,19.757391,58.333333,arroz,False
+random_forest_4,0.040721,0.063711,0.228543,19.952943,54.166667,arroz,False
+random_forest_6,0.040621,0.065351,0.228258,19.783216,54.166667,arroz,True
+random_forest_libre,0.040621,0.065159,0.226813,19.661515,54.166667,arroz,False
+indice_simple,0.152436,0.225513,0.663796,13387.131115,85.416667,pesca_chimbote,True
+lightgbm,0.183434,0.235112,0.764833,22037.776633,83.333333,pesca_chimbote,False
+random_forest_2,0.174554,0.227536,0.684889,21112.24416,91.666667,pesca_chimbote,False
+random_forest_3,0.174219,0.227294,0.675072,23008.161759,89.583333,pesca_chimbote,False
+random_forest_4,0.184459,0.22678,0.660195,26167.70114,89.583333,pesca_chimbote,False
+random_forest_6,0.187844,0.227903,0.66226,30891.329974,87.5,pesca_chimbote,False
+random_forest_libre,0.18987,0.227503,0.661488,30886.436888,87.5,pesca_chimbote,False
