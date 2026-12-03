@@ -14,7 +14,7 @@ from decimal import Decimal as D
 import streamlit as st
 import plotly.graph_objects as go
 
-from nextempo import demo_arroz as d, forecast as fc
+from nextempo import demo_arroz as d, forecast as fc, perfiles
 from nextempo.optimizer import construir_plan, Opciones
 
 st.set_page_config(page_title="NexTempo", layout="wide")
@@ -84,3 +84,8 @@ for nombre, plan in r["planes"].items():
 
 st.subheader("3. Cronograma de cuota fija")
 st.dataframe(d.detalle(r, r["planes"]["cuota fija"]), width="stretch", hide_index=True)
+
+st.subheader("4. Explicacion para el comite")
+ciclo = perfiles.perfil_mensual("P1")
+st.line_chart(ciclo.set_index("mes")[["p10", "p50", "p90"]])
+st.info(perfiles.explicar("P1", 6))
