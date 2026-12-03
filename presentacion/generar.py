@@ -1,0 +1,59 @@
+"""Genera las cuatro diapositivas del caso arroz (problema, solucion, resultados, limites).
+
+Uso desde la raiz:  python -m presentacion.generar
+Salida: presentacion/NexTempo_caso_arroz.pptx
+
+Las cifras vienen del README y del caso arroz con factor 55 %, desembolso en marzo 2027.
+"""
+from __future__ import annotations
+
+import pathlib
+
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.util import Inches, Pt
+
+SALIDA = pathlib.Path(__file__).resolve().parent / "NexTempo_caso_arroz.pptx"
+AZUL = RGBColor(0x1F, 0x61, 0x8D)
+GRIS = RGBColor(0x40, 0x40, 0x40)
+
+CIFRAS = {
+    "cuota_fija": "S/ 788.75",
+    "deficit_base": "S/ 412.51",
+    "deficit_adverso": "S/ 812.51",
+    "max_fija": "S/ 750",
+    "max_variable": "S/ 2,500",
+    "err_indice": "15.4 %",
+    "err_lightgbm": "18.5 %",
+}
+
+
+def _titulo(prs: Presentation, titulo: str, subtitulo: str) -> None:
+    diap = prs.slides.add_slide(prs.slide_layouts[0])
+    diap.shapes.title.text = titulo
+    diap.placeholders[1].text = subtitulo
+
+
+def _contenido(prs: Presentation, titulo: str, vinetas: list[str]) -> None:
+    diap = prs.slides.add_slide(prs.slide_layouts[1])
+    diap.shapes.title.text = titulo
+    cuerpo = diap.placeholders[1].text_frame
+    cuerpo.clear()
+    for i, texto in enumerate(vinetas):
+        parrafo = cuerpo.paragraphs[0] if i == 0 else cuerpo.add_paragraph()
+        parrafo.text = texto
+        parrafo.font.size = Pt(20)
+        parrafo.font.color.rgb = GRIS
+
+
+def construir() -> pathlib.Path:
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    _titulo(prs, "NexTempo: plan de pagos que sigue el ciclo del negocio",
+            "Caso arroz, cliente sintetico · Cajathon 2026 · Equipo NEXTECH")
+    prs.save(SALIDA)
+    return SALIDA
+
+
+if __name__ == "__main__":
+    print(construir())
