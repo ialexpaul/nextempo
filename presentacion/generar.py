@@ -51,6 +51,12 @@ def construir() -> pathlib.Path:
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     _titulo(prs, "NexTempo: plan de pagos que sigue el ciclo del negocio",
             "Caso arroz, cliente sintetico · Cajathon 2026 · Equipo NEXTECH")
+    _contenido(prs, "1. El problema", [
+        "El agricultor paga la misma cuota todos los meses, aunque sus ingresos dependen de la cosecha.",
+        f"Con cuota fija de {CIFRAS['cuota_fija']}, la cuota supera el tope en 2 de 4 cuotas.",
+        f"Deficit: {CIFRAS['deficit_base']} en base y {CIFRAS['deficit_adverso']} en adverso.",
+        "En los meses bajos la cuota consume la caja y aparece el atraso.",
+    ])
     prs.save(SALIDA)
     return SALIDA
 
