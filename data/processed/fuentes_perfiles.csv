@@ -1,0 +1,12 @@
+codigo,columna,perfil,cobertura,unidad,desde,hasta,meses,url
+RD12926DM,anchoveta_chimbote,pesca,puerto de Chimbote,toneladas,2015-04,2026-05,98,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/RD12926DM/json/2015-1/2026-11
+RD12921DM,anchoveta_la_libertad,pesca,La Libertad,toneladas,2015-01,2026-08,140,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/RD12921DM/json/2015-1/2026-11
+PN01848AM,anchoveta_nacional,pesca,nacional,miles de toneladas,2015-01,2026-09,141,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01848AM/json/2015-1/2026-11
+PN01792AM,esparrago_nacional,agroindustria,nacional,miles de toneladas,2015-01,2026-09,141,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01792AM/json/2015-1/2026-11
+PN38933BM,export_arandano_nacional,agroindustria,nacional,millones US$ FOB,2015-01,2026-02,134,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN38933BM/json/2015-1/2026-11
+PN02047AM,produccion_calzado_nacional,calzado,nacional,indice 2007=100,2015-01,2026-09,141,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN02047AM/json/2015-1/2026-11
+PN01767AM,pbi_comercio_nacional,comercio,nacional,indice 2007=100,2015-01,2026-09,141,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01767AM/json/2015-1/2026-11
+RD13054DM,electricidad_la_libertad,actividad local,La Libertad,GWh,2015-01,2026-08,140,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/RD13054DM/json/2015-1/2026-11
+RD13044DM,electricidad_ancash,actividad local,Ancash,GWh,2015-01,2026-08,140,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/RD13044DM/json/2015-1/2026-11
+RD13598DM,credito_la_libertad,actividad local,La Libertad,"total, ver catalogo",2015-01,2026-08,140,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/RD13598DM/json/2015-1/2026-11
+RD13565DM,credito_ancash,actividad local,Ancash,"total, ver catalogo",2015-01,2026-08,140,https://estadisticas.bcrp.gob.pe/estadisticas/series/api/RD13565DM/json/2015-1/2026-11
