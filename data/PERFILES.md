@@ -8,11 +8,11 @@ Si no hay correlación, se informa tal cual.
 
 | # | Zona | Sector principal de la zona | Actividad del negocio | Serie del sector | Estado |
 |---|------|-----------------------------|-----------------------|------------------|--------|
-| P1 | Jequetepeque (Pacasmayo-Chepén), La Libertad | Agricultura: arroz | Agricultor de arroz (CP-01) | `PN01778AM` BCRP, arroz cáscara | Datos y modelo hechos (`forecast.py`) |
-| P2 | Chimbote (Santa), Áncash | Pesca de anchoveta | Restaurante / cevichería | `RD12926DM` → `processed/perfiles/pesca_anchoveta_chimbote.csv` | Datos bajados; falta modelo |
-| P3 | Virú y Chao, La Libertad | Agroindustria | Comercio local (bodega, tienda) | `RD38347BM` → `agroindustria_lalibertad_exportaciones.csv` (departamento, hasta 2022) | Datos bajados; falta modelo |
-| P4 | El Porvenir (Trujillo) | Calzado | Taller o fabricante de calzado | No hay serie mensual pública | Ciclo declarado (supuesto explícito) |
-| P5 | Trujillo (distrito) | Agroindustria (según el ejemplo del asesor) | Farmacia (ejemplo "Farmatrux") | Misma serie de P3 | Datos de P3 reutilizados; falta modelo |
+| P1 | Jequetepeque (Pacasmayo-Chepén), La Libertad | Agricultura: arroz | Agricultor de arroz (CP-01) | `PN01778AM` BCRP, arroz cáscara | Modelo hecho (`perfiles.py`) |
+| P2 | Chimbote (Santa), Áncash | Pesca de anchoveta | Restaurante / cevichería | `RD12926DM` → `processed/perfiles/pesca_anchoveta_chimbote.csv` | Modelo hecho (`perfiles.py`); datos del sector |
+| P3 | Virú y Chao, La Libertad | Agroindustria | Comercio local (bodega, tienda) | `RD38347BM` → `agroindustria_lalibertad_exportaciones.csv` (departamento, hasta 2022) | Modelo hecho (`perfiles.py`); datos del sector |
+| P4 | El Porvenir (Trujillo) | Calzado | Taller o fabricante de calzado | Índice nacional de producción `PN02047AM` | Modelo hecho; ciclo casi plano |
+| P5 | Trujillo (distrito) | Agroindustria (según el ejemplo del asesor) | Farmacia (ejemplo "Farmatrux") | Misma serie de P3 | Reutiliza el modelo de P3 |
 
 ## Limitación que hay que decir en voz alta
 No hay serie pública mensual de ventas de farmacias, restaurantes o bodegas por distrito. Con datos públicos se puede
