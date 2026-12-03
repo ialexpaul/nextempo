@@ -15,7 +15,8 @@ import streamlit as st
 import plotly.graph_objects as go
 
 from nextempo import demo_arroz as d, forecast as fc, perfiles
-from nextempo.optimizer import construir_plan, Opciones
+from nextempo.optimizer import construir_plan, plan_fijo, Opciones
+from nextempo.scenarios import evaluar
 
 st.set_page_config(page_title="NexTempo", layout="wide")
 
@@ -32,6 +33,7 @@ def calcular(desembolso: date, factor: float, monto: int):
     base = [float(x) for x in r["escenarios"]["base (P50)"]]
     adverso = [float(x) for x in r["escenarios"]["adverso (choque)"]]
     n = len(base)
+    r["planes"]["cuota fija"] = plan_fijo(prod, desembolso, n)
     r["planes"]["determinista"] = construir_plan(prod, desembolso, n, base, op=Opciones("determinista"))
     r["planes"]["robusto"] = construir_plan(prod, desembolso, n, base, adverso, Opciones("robusto"))
     return r
@@ -73,9 +75,16 @@ st.caption(f"Monto S/ {monto:,} · tope de cuota {float(prod.factor_asesor):.0%}
 st.dataframe(d.tabla_planes(r), width="stretch", hide_index=True)
 
 st.markdown("**Viabilidad por plan**")
+base = [float(x) for x in r["escenarios"]["base (P50)"]]
 for nombre, plan in r["planes"].items():
     if not plan.viable:
         st.error(f"{nombre}: NO VIABLE. {plan.diagnostico}")
+    elif nombre == "cuota fija":
+        cuotas_sobre = evaluar(prod, plan, base)["cuotas_sobre_tope"]
+        if cuotas_sobre:
+            st.error(f"cuota fija: NO VIABLE en base. Supera el tope en {cuotas_sobre:.0f} de {len(plan.pagos)} cuotas.")
+        else:
+            st.warning("cuota fija: viable solo sobre base; no se verifica el adverso.")
     elif nombre == "robusto":
         st.success(f"robusto: viable en base y adverso. Concentracion maxima {float(plan.concentracion_max):.1%}.")
     else:
