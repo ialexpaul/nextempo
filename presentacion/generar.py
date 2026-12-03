@@ -69,6 +69,12 @@ def construir() -> pathlib.Path:
         "El plan variable en base no se verifica en el adverso: concentra mas de 40 % en una cuota y puede costar hasta 15 % mas que la cuota fija.",
         "Con S/ 3,000 no se encontro un plan variable viable en el escenario robusto.",
     ])
+    _contenido(prs, "4. Limites y siguientes pasos", [
+        "Cliente sintetico: no hay datos de clientes de Caja Trujillo ni conexion a sus sistemas.",
+        "Las series son del sector (nacionales en arroz), no las ventas de cada negocio.",
+        "El peso del sector en cada actividad es un supuesto del asesor; no se midio correlacion.",
+        "Siguientes pasos: optimizador que admita pendientes en el valle; validar el adverso; calibrar con cartera real en piloto.",
+    ])
     prs.save(SALIDA)
     return SALIDA
 
