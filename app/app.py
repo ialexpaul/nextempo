@@ -71,3 +71,16 @@ st.subheader("2. Comparacion de planes")
 st.caption(f"Monto S/ {monto:,} · tope de cuota {float(prod.factor_asesor):.0%} de la utilidad neta "
            f"· TEA {float(prod.tea):.2%}")
 st.dataframe(d.tabla_planes(r), width="stretch", hide_index=True)
+
+st.markdown("**Viabilidad por plan**")
+for nombre, plan in r["planes"].items():
+    if not plan.viable:
+        st.error(f"{nombre}: NO VIABLE. {plan.diagnostico}")
+    elif nombre == "robusto":
+        st.success(f"robusto: viable en base y adverso. Concentracion maxima {float(plan.concentracion_max):.1%}.")
+    else:
+        st.warning(f"{nombre}: viable solo sobre base; no se verifica el adverso. "
+                   f"Concentracion maxima {float(plan.concentracion_max):.1%}.")
+
+st.subheader("3. Cronograma de cuota fija")
+st.dataframe(d.detalle(r, r["planes"]["cuota fija"]), width="stretch", hide_index=True)
