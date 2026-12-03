@@ -69,7 +69,7 @@ def _resolver_milp(M, k, n, escenarios, ft, conc, capmin, costo_max):
     cum = np.cumsum(Ax, axis=0)
     for u in escenarios:
         for t in range(n):                              # tope por cuota
-            filas.append(Ax[t]); lb.append(-np.inf); ub.append(ft * max(float(u[t]), 0.0) - bx)
+            filas.append(Ax[t]); lb.append(-np.inf); ub.append(max(ft * max(float(u[t]), 0.0) - 0.02, 0.0) - bx)
         for t in range(n):                              # liquidez acumulada
             filas.append(cum[t]); lb.append(-np.inf); ub.append(float(np.sum(u[:t + 1])) - (t + 1) * bx)
     e = np.zeros(nv); e[:n] = 1.0

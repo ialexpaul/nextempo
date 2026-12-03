@@ -84,3 +84,13 @@ def test_milp_coincide_con_oraculo_enum():
     assert F.verificar(PROD.monto, p_milp.cronograma) == []
     assert sum(p_milp.pagos) <= sum(p_enum.pagos) + D("0.05")
     assert p_milp.restricciones_activas
+
+
+def test_tope_por_cuota_no_excede_por_redondeo():
+    from dataclasses import replace
+    prod_2500 = replace(PROD, monto=D(2500))
+    u_base = [376.24, 1091.26, 2267.86, 3438.53]
+    p = O.construir_plan(prod_2500, casos.DESEMBOLSO, N, u_base, op=O.Opciones(tipo="determinista"))
+    assert p.viable
+    assert F.verificar(prod_2500.monto, p.cronograma) == []
+    assert S.evaluar(prod_2500, p, u_base)["cuotas_sobre_tope"] == 0
