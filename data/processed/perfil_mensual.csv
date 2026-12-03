@@ -1,0 +1,61 @@
+perfil,mes,p10,p50,p90,fase,sector,modelo,proporcion_supuesta
+P1,1,0.4942,0.7091,0.8355,valle,arroz,indice_simple,1.0
+P1,2,0.496,0.5418,0.6755,valle,arroz,indice_simple,1.0
+P1,3,0.8161,0.9584,1.1819,recuperacion,arroz,indice_simple,1.0
+P1,4,0.8599,1.2595,1.5289,cima,arroz,indice_simple,1.0
+P1,5,1.0659,1.7549,2.3763,cima,arroz,indice_simple,1.0
+P1,6,1.7272,2.2478,3.2114,cima,arroz,indice_simple,1.0
+P1,7,0.8159,1.1915,1.8375,descenso,arroz,indice_simple,1.0
+P1,8,0.3861,0.4771,0.5444,valle,arroz,indice_simple,1.0
+P1,9,0.4767,0.5049,0.602,valle,arroz,indice_simple,1.0
+P1,10,0.5065,0.5414,0.6862,valle,arroz,indice_simple,1.0
+P1,11,0.4482,0.5923,0.7626,valle,arroz,indice_simple,1.0
+P1,12,0.8308,0.9796,1.1709,recuperacion,arroz,indice_simple,1.0
+P2,1,0.0,0.6417,2.5642,valle,pesca de anchoveta,indice_simple,0.4
+P2,2,0.0,0.0,0.0626,valle,pesca de anchoveta,indice_simple,0.4
+P2,3,0.0,0.0,0.0911,valle,pesca de anchoveta,indice_simple,0.4
+P2,4,0.0,0.8266,3.413,recuperacion,pesca de anchoveta,indice_simple,0.4
+P2,5,0.2742,3.0591,3.9896,cima,pesca de anchoveta,indice_simple,0.4
+P2,6,0.2822,1.5708,4.2848,cima,pesca de anchoveta,indice_simple,0.4
+P2,7,0.0,0.5378,1.9071,valle,pesca de anchoveta,indice_simple,0.4
+P2,8,0.0,0.0,0.0466,valle,pesca de anchoveta,indice_simple,0.4
+P2,9,0.0,0.0,0.0075,valle,pesca de anchoveta,indice_simple,0.4
+P2,10,0.0,0.0,0.6736,valle,pesca de anchoveta,indice_simple,0.4
+P2,11,0.0463,2.4122,4.5188,cima,pesca de anchoveta,indice_simple,0.4
+P2,12,0.0614,2.0178,4.2758,cima,pesca de anchoveta,indice_simple,0.4
+P3,1,0.5831,0.7759,1.0164,valle,agroindustria,indice_simple,0.5
+P3,2,0.3764,0.6875,0.92,valle,agroindustria,indice_simple,0.5
+P3,3,0.3817,0.7037,1.0003,valle,agroindustria,indice_simple,0.5
+P3,4,0.4043,0.6678,0.8086,valle,agroindustria,indice_simple,0.5
+P3,5,0.5779,0.7953,1.1551,valle,agroindustria,indice_simple,0.5
+P3,6,0.8355,1.0715,1.1889,recuperacion,agroindustria,indice_simple,0.5
+P3,7,0.8567,1.0974,1.2565,recuperacion,agroindustria,indice_simple,0.5
+P3,8,0.8306,1.0189,1.5464,descenso,agroindustria,indice_simple,0.5
+P3,9,0.8759,1.2009,1.7958,cima,agroindustria,indice_simple,0.5
+P3,10,1.0871,1.3218,1.677,cima,agroindustria,indice_simple,0.5
+P3,11,1.0587,1.3193,1.4871,cima,agroindustria,indice_simple,0.5
+P3,12,1.0136,1.2902,1.5921,cima,agroindustria,indice_simple,0.5
+P4,1,0.9151,1.0092,1.1879,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,2,0.4462,0.9572,1.129,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,3,0.9099,1.0092,1.1598,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,4,0.8313,0.9965,1.1421,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,5,0.8479,1.0048,1.1551,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,6,0.8328,1.001,1.1421,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,7,0.8101,0.9784,1.1223,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,8,0.8313,1.001,1.1421,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,9,0.8101,1.0078,1.1598,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,10,0.8479,1.0078,1.1551,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,11,0.8313,1.0048,1.1421,sin ciclo marcado,calzado,random_forest_2,1.0
+P4,12,0.8328,1.0027,1.1421,sin ciclo marcado,calzado,random_forest_2,1.0
+P5,1,0.5831,0.7759,1.0164,valle,agroindustria,indice_simple,0.2
+P5,2,0.3764,0.6875,0.92,valle,agroindustria,indice_simple,0.2
+P5,3,0.3817,0.7037,1.0003,valle,agroindustria,indice_simple,0.2
+P5,4,0.4043,0.6678,0.8086,valle,agroindustria,indice_simple,0.2
+P5,5,0.5779,0.7953,1.1551,valle,agroindustria,indice_simple,0.2
+P5,6,0.8355,1.0715,1.1889,recuperacion,agroindustria,indice_simple,0.2
+P5,7,0.8567,1.0974,1.2565,recuperacion,agroindustria,indice_simple,0.2
+P5,8,0.8306,1.0189,1.5464,descenso,agroindustria,indice_simple,0.2
+P5,9,0.8759,1.2009,1.7958,cima,agroindustria,indice_simple,0.2
+P5,10,1.0871,1.3218,1.677,cima,agroindustria,indice_simple,0.2
+P5,11,1.0587,1.3193,1.4871,cima,agroindustria,indice_simple,0.2
+P5,12,1.0136,1.2902,1.5921,cima,agroindustria,indice_simple,0.2
