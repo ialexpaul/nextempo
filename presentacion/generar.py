@@ -63,6 +63,12 @@ def construir() -> pathlib.Path:
         "Cada plan se evalua contra el escenario base y el adverso.",
         "La decision la toman el asesor y el Comite; el modelo no decide.",
     ])
+    _contenido(prs, "3. Resultados (factor 55 %, desembolso en marzo 2027)", [
+        f"Monto maximo viable en base: {CIFRAS['max_fija']} con cuota fija y {CIFRAS['max_variable']} con plan variable.",
+        f"Error en arroz 2019-2025: indice estacional {CIFRAS['err_indice']}, LightGBM {CIFRAS['err_lightgbm']}.",
+        "El plan variable en base no se verifica en el adverso: concentra mas de 40 % en una cuota y puede costar hasta 15 % mas que la cuota fija.",
+        "Con S/ 3,000 no se encontro un plan variable viable en el escenario robusto.",
+    ])
     prs.save(SALIDA)
     return SALIDA
 
