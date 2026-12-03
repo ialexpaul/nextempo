@@ -72,7 +72,7 @@ st.plotly_chart(fig, width="stretch")
 st.subheader("2. Comparacion de planes")
 st.caption(f"Monto S/ {monto:,} · tope de cuota {float(prod.factor_asesor):.0%} de la utilidad neta "
            f"· TEA {float(prod.tea):.2%}")
-st.dataframe(d.tabla_planes(r), width="stretch", hide_index=True)
+st.dataframe(d.tabla_planes(r).rename(columns={"viable": "plan generado"}), width="stretch", hide_index=True)
 
 st.markdown("**Viabilidad por plan**")
 base = [float(x) for x in r["escenarios"]["base (P50)"]]
@@ -91,8 +91,11 @@ for nombre, plan in r["planes"].items():
         st.warning(f"{nombre}: viable solo sobre base; no se verifica el adverso. "
                    f"Concentracion maxima {float(plan.concentracion_max):.1%}.")
 
-st.subheader("3. Cronograma de cuota fija")
-st.dataframe(d.detalle(r, r["planes"]["cuota fija"]), width="stretch", hide_index=True)
+st.subheader("3. Cronogramas")
+for nombre, plan in r["planes"].items():
+    if plan.viable:
+        st.markdown(f"**{nombre}**")
+        st.dataframe(d.detalle(r, plan), width="stretch", hide_index=True)
 
 st.subheader("4. Explicacion para el comite")
 ciclo = perfiles.perfil_mensual("P1")
