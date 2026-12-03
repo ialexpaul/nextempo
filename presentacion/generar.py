@@ -57,6 +57,12 @@ def construir() -> pathlib.Path:
         f"Deficit: {CIFRAS['deficit_base']} en base y {CIFRAS['deficit_adverso']} en adverso.",
         "En los meses bajos la cuota consume la caja y aparece el atraso.",
     ])
+    _contenido(prs, "2. La solucion", [
+        "Antes del desembolso, NexTempo estima el ciclo de ingresos (P10, P50, P90) con datos publicos.",
+        "Propone un plan de pagos que sigue ese ciclo y lo compara con la cuota fija.",
+        "Cada plan se evalua contra el escenario base y el adverso.",
+        "La decision la toman el asesor y el Comite; el modelo no decide.",
+    ])
     prs.save(SALIDA)
     return SALIDA
 
