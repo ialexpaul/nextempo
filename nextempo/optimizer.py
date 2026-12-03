@@ -1,12 +1,14 @@
 """Optimizador de planes de pago. Responsable: Alex.
 
-Formulacion (lineal en el capital c_t de cada cuota, con n periodos):
-  saldo_t = M - sum_{j<=t} c_j ;  interes+seguro_t = k * saldo_{t-1} ;  x_t = c_t + k*saldo_{t-1}
+Formulacion (lineal en el capital c_t y pendiente p_t de cada cuota, con n periodos):
+  saldo_t = M - sum_{j<=t} c_j ;  interes+seguro_t = k * saldo_{t-1}
+  x_t = c_t + k*saldo_{t-1} + p_{t-1} - p_t >= 0  (p_{-1} = 0, p_{n-1} = 0)
   Restricciones por escenario s (base / adverso):
-    - tope Cuota/Utilidad:  x_t <= factor * u_{s,t}
+    - tope Cuota/Utilidad:  x_t <= factor * max(u_{s,t}, 0)
     - liquidez/reserva:     sum_{tau<=t} x_tau <= sum_{tau<=t} u_{s,tau}
   Duras: capital por cuota <= conc_max*M (y_t binaria: hay capital en la cuota), pieza minima de capital,
-         encarecimiento <= enc_max sobre el costo de la cuota fija, cero pendientes (x_t cubre seguro+interes).
+         prelacion (si y_t=1 entonces p_t=0: no se paga capital con pendientes),
+         encarecimiento <= enc_max sobre el costo de la cuota fija, cero pendientes al vencimiento.
   Objetivo: minimizar el costo total (equivale a amortizar lo antes posible dentro de lo que cada cima permite).
 Metodos: 'milp' (SciPy/HiGHS) o 'enum' (enumeracion exacta con NumPy, solo n<=4: oraculo de pruebas).
 """
@@ -49,37 +51,48 @@ def _costo_fija(prod: Producto, desembolso: date, n: int) -> float:
 
 # ---------------------------------------------------------------- MILP (SciPy / HiGHS)
 def _resolver_milp(M, k, n, escenarios, ft, conc, capmin, costo_max):
-    nv = 2 * n
-    # x_t = c_t - k*sum_{j<t} c_j + k*M
+    nv = 3 * n  # [c_0..c_{n-1}, p_0..p_{n-1}, y_0..y_{n-1}]
+    big_p = max(1.0, n * k * M * 1.1)
+    # x_t = c_t - k*sum_{j<t} c_j + p_{t-1} - p_t + k*M
     Ax = np.zeros((n, nv))
     for t in range(n):
         Ax[t, t] = 1.0
         for j in range(t):
             Ax[t, j] = -k
+        Ax[t, n + t] = -1.0
+        if t > 0:
+            Ax[t, n + t - 1] = 1.0
     bx = k * M
     filas, lb, ub = [], [], []
+    for t in range(n):                                  # x_t >= 0
+        filas.append(Ax[t]); lb.append(-bx); ub.append(np.inf)
+    cum = np.cumsum(Ax, axis=0)
     for u in escenarios:
-        for t in range(n):                          # tope por cuota
-            filas.append(Ax[t]); lb.append(-np.inf); ub.append(ft * u[t] - bx)
-        cum = np.cumsum(Ax, axis=0)
-        for t in range(n):                          # liquidez acumulada
+        for t in range(n):                              # tope por cuota
+            filas.append(Ax[t]); lb.append(-np.inf); ub.append(ft * max(float(u[t]), 0.0) - bx)
+        for t in range(n):                              # liquidez acumulada
             filas.append(cum[t]); lb.append(-np.inf); ub.append(float(np.sum(u[:t + 1])) - (t + 1) * bx)
     e = np.zeros(nv); e[:n] = 1.0
-    filas.append(e); lb.append(M); ub.append(M)     # suma de capital = monto
+    filas.append(e); lb.append(M); ub.append(M)         # suma de capital = monto
     for t in range(n):
-        r = np.zeros(nv); r[t] = 1.0; r[n + t] = -conc * M
+        r = np.zeros(nv); r[t] = 1.0; r[2 * n + t] = -conc * M
         filas.append(r); lb.append(-np.inf); ub.append(0.0)
-        r = np.zeros(nv); r[t] = 1.0; r[n + t] = -capmin * M
+        r = np.zeros(nv); r[t] = 1.0; r[2 * n + t] = -capmin * M
         filas.append(r); lb.append(0.0); ub.append(np.inf)
-    costo = Ax.sum(axis=0)                           # sum_t x_t
-    filas.append(costo); lb.append(-np.inf); ub.append(M + costo_max - n * bx)
-    A = np.array(filas)
-    res = milp(c=costo, constraints=LinearConstraint(A, lb, ub),
-               integrality=np.r_[np.zeros(n), np.ones(n)],
-               bounds=Bounds(np.zeros(nv), np.r_[np.full(n, M), np.ones(n)]))
+        r = np.zeros(nv); r[n + t] = 1.0; r[2 * n + t] = big_p
+        filas.append(r); lb.append(-np.inf); ub.append(big_p)  # prelacion: si y_t=1 -> p_t=0
+    costo = Ax.sum(axis=0)                              # sum_t x_t
+    if np.isfinite(costo_max):
+        filas.append(costo); lb.append(-np.inf); ub.append(M + costo_max - n * bx)
+    c_obj = costo.copy()
+    c_obj[n:2 * n] += 1e-6                              # desempate: evitar pendientes innecesarios
+    ub_vars = np.r_[np.full(n, M), np.full(n - 1, big_p), 0.0, np.ones(n)]  # p_{n-1} = 0
+    res = milp(c=c_obj, constraints=LinearConstraint(np.array(filas), lb, ub),
+               integrality=np.r_[np.zeros(2 * n), np.ones(n)],
+               bounds=Bounds(np.zeros(nv), ub_vars))
     if not res.success:
         return None
-    return list(res.x[:n])
+    return list(res.x[:n]), list(res.x[n:2 * n])
 
 
 # ---------------------------------------------------------------- Enumeracion exacta (oraculo)
@@ -118,24 +131,118 @@ def _resolver_enum(M, k, n, escenarios, ft, conc, capmin, costo_max, paso):
     mejor = np.flatnonzero(costo <= costo.min() + 1e-9)
     # desempate: capital mas tardio (cimas), luego lexicografico
     elegido = mejor[np.lexsort(c[mejor].T[::-1])[-1]] if len(mejor) > 1 else mejor[0]
-    return list(c[elegido])
+    return list(c[elegido]), [0.0] * n
 
 
 # ---------------------------------------------------------------- API publica
-def pagos_desde_capital(prod: Producto, desembolso: date, n: int, capital: Sequence[float]) -> List[D]:
-    """Convierte capital por cuota a pagos exactos en centavos (Decimal) y cierra en cero."""
+def pagos_desde_capital(
+    prod: Producto,
+    desembolso: date,
+    n: int,
+    capital: Sequence[float],
+    pendientes: Optional[Sequence[float]] = None,
+) -> List[D]:
+    """Convierte capital (y pendientes opcionales) por cuota a pagos exactos en centavos (Decimal) y cierra en cero."""
     cap = [F.r2(D(str(round(x, 2)))) for x in capital]
     cap[-1] = prod.monto - sum(cap[:-1])
+    pend = [F.r2(D(str(round(x, 2)))) for x in pendientes] if pendientes is not None else [D(0)] * n
+    pend[-1] = D(0)
     fechas = F.fechas_pago(desembolso, n, prod.dias_periodo)
-    saldo, previa, pagos = D(prod.monto), desembolso, []
-    for f, c in zip(fechas, cap):
+    saldo, pend_prev, previa, pagos = D(prod.monto), D(0), desembolso, []
+    for f, c, p in zip(fechas, cap, pend):
         dias = (f - previa).days
         seg = F.r2(saldo * prod.seguro_anual * D(dias) / D(360))
         itr = F.r2(saldo * F.factor_periodo(prod.tea, dias))
-        pagos.append(c + seg + itr)
+        deuda = pend_prev + seg + itr
+        p_actual = D(0) if c > 0 else min(max(p, D(0)), deuda)
+        pagos.append(c + deuda - p_actual)
         saldo -= c
+        pend_prev = p_actual
         previa = f
     return pagos
+
+
+def _restricciones_activas(
+    prod: Producto,
+    crono: Sequence[F.FilaCronograma],
+    escenarios: Sequence[Sequence[float]],
+    op: Opciones,
+    conc: float,
+    costo_max: float,
+) -> List[str]:
+    """Identifica que limite fija cada cuota y si el tope de encarecimiento esta activo."""
+    M = float(prod.monto)
+    ft = float(prod.factor_asesor)
+    tol = 0.05
+    activas: List[str] = []
+    cum_x = 0.0
+    for f in crono:
+        t = f.n - 1
+        x_t = float(f.pago)
+        c_t = float(f.capital)
+        p_t = float(f.pend_seguro + f.pend_interes)
+        cum_x += x_t
+        limites: List[str] = []
+        if p_t > 0 or x_t == 0:
+            limites.append("pago diferido (pendiente)")
+        if any(ft * max(float(u[t]), 0.0) - x_t <= tol for u in escenarios):
+            limites.append("tope Cuota/Utilidad")
+        if any(float(sum(u[:t + 1])) - cum_x <= tol for u in escenarios):
+            limites.append("liquidez/reserva")
+        if conc < 1.0 and c_t >= conc * M - tol:
+            limites.append(f"concentracion maxima ({conc:.0%})")
+        if c_t > 0 and abs(c_t - op.capital_min * M) <= tol:
+            limites.append(f"capital minimo ({op.capital_min:.0%})")
+        if not limites and f.n == len(crono):
+            limites.append("cierre de saldo")
+        if limites:
+            activas.append(f"Cuota {f.n}: {', '.join(limites)}")
+    costo_plan = sum(float(f.pago) for f in crono) - M
+    if np.isfinite(costo_max) and costo_plan >= costo_max - tol:
+        activas.append(f"Plan: tope de encarecimiento ({op.enc_max:.0%})")
+    return activas
+
+
+def _diagnosticar_bloqueo(
+    prod: Producto,
+    desembolso: date,
+    n: int,
+    escenarios: Sequence[Sequence[float]],
+    op: Opciones,
+    conc: float,
+    costo_fija: float,
+    costo_max: float,
+    metodo: str,
+) -> str:
+    """Identifica que restriccion(es) impiden encontrar un plan viable."""
+    M, k, ft = float(prod.monto), _k(prod), float(prod.factor_asesor)
+    bloqueos: List[str] = []
+    for u in escenarios:
+        cum_u = 0.0
+        for t, ut in enumerate(u):
+            cum_u += float(ut)
+            if cum_u < -1e-6:
+                bloqueos.append(f"liquidez/reserva (utilidad acumulada negativa en cuota {t + 1}: S/ {cum_u:.2f})")
+                break
+        cap_tope = sum(ft * max(float(ut), 0.0) for ut in u)
+        if cap_tope < M - 1e-6:
+            bloqueos.append(f"tope Cuota/Utilidad insuficiente (suma de topes S/ {cap_tope:.2f} < monto S/ {M:.2f})")
+    if metodo == "milp" or HAY_SCIPY:
+        res_sin_enc = _resolver_milp(M, k, n, escenarios, ft, conc, op.capital_min, np.inf)
+        if res_sin_enc is not None:
+            pagos_r = pagos_desde_capital(prod, desembolso, n, res_sin_enc[0], res_sin_enc[1])
+            enc_req = (float(sum(pagos_r) - prod.monto) / costo_fija) - 1.0 if costo_fija > 0 else 0.0
+            bloqueos.append(f"encarecimiento maximo ({op.enc_max:.0%}; requiere al menos {enc_req:.1%})")
+        elif not bloqueos:
+            if _resolver_milp(M, k, n, escenarios, ft, 1.0, op.capital_min, costo_max) is not None:
+                bloqueos.append(f"concentracion maxima ({conc:.0%})")
+            if _resolver_milp(M, k, n, escenarios, ft, conc, 0.0, costo_max) is not None:
+                bloqueos.append(f"capital minimo por cuota ({op.capital_min:.0%})")
+            if not bloqueos and _resolver_milp(M, k, n, escenarios, ft, 1.0, 0.0, np.inf) is not None:
+                bloqueos.append("combinacion de encarecimiento, concentracion y capital minimo")
+    if bloqueos:
+        return "Bloqueado por: " + "; ".join(dict.fromkeys(bloqueos)) + "."
+    return "Ninguna estructura cumple a la vez tope Cuota/Utilidad, reserva, concentracion y encarecimiento."
 
 
 def construir_plan(prod: Producto, desembolso: date, n: int,
@@ -150,21 +257,25 @@ def construir_plan(prod: Producto, desembolso: date, n: int,
         conc = float(prod.conc_max)
     else:
         raise ValueError("tipo debe ser 'determinista' o 'robusto'")
-    costo_max = _costo_fija(prod, desembolso, n) * (1 + op.enc_max)
+    costo_fija = _costo_fija(prod, desembolso, n)
+    costo_max = costo_fija * (1 + op.enc_max)
     metodo = op.metodo
     if metodo == "auto":
         metodo = "milp" if HAY_SCIPY else "enum"
     args = (M, k, n, escenarios, ft, conc, op.capital_min, costo_max)
-    cap = _resolver_milp(*args) if metodo == "milp" else _resolver_enum(*args, op.paso)
-    if cap is None:
-        return Plan(tipo=op.tipo, pagos=[], viable=False,
-                    diagnostico="Ninguna estructura cumple a la vez tope Cuota/Utilidad, reserva y concentracion.")
-    pagos = pagos_desde_capital(prod, desembolso, n, cap)
+    sol = _resolver_milp(*args) if metodo == "milp" else _resolver_enum(*args, op.paso)
+    if sol is None:
+        diag = _diagnosticar_bloqueo(prod, desembolso, n, escenarios, op, conc, costo_fija, costo_max, metodo)
+        return Plan(tipo=op.tipo, pagos=[], viable=False, diagnostico=diag)
+    cap, pend = sol
+    pagos = pagos_desde_capital(prod, desembolso, n, cap, pend)
     fechas = F.fechas_pago(desembolso, n, prod.dias_periodo)
     crono = F.cronograma(prod.monto, prod.tea, desembolso, fechas, pagos, prod.seguro_anual)
+    activas = _restricciones_activas(prod, crono, escenarios, op, conc, costo_max)
     return Plan(tipo=op.tipo, pagos=pagos, cronograma=crono,
                 tcea=F.tcea(prod.monto, desembolso, fechas, pagos),
-                concentracion_max=F.concentracion_max(crono, prod.monto), viable=True)
+                concentracion_max=F.concentracion_max(crono, prod.monto),
+                restricciones_activas=activas, viable=True)
 
 
 def plan_fijo(prod: Producto, desembolso: date, n: int) -> Plan:

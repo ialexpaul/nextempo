@@ -35,3 +35,52 @@ def test_inviable_se_bloquea():
     u_malo = [100, 100, 100, 100]
     p = O.construir_plan(PROD, casos.DESEMBOLSO, N, u_malo, u_malo, O.Opciones(metodo="enum", paso=50))
     assert not p.viable and p.diagnostico
+
+
+def test_permite_pendientes_y_concilia():
+    # En el periodo 1 la utilidad es 0: la cuota debe ser 0 y el seguro+interes queda pendiente sin capitalizarse
+    u_valle = [0, 1500, 2000, 3000]
+    p = O.construir_plan(PROD, casos.DESEMBOLSO, N, u_valle, op=O.Opciones(tipo="determinista", enc_max=0.35))
+    assert p.viable
+    assert F.verificar(PROD.monto, p.cronograma) == []
+    assert p.cronograma[0].pago == D("0.00")
+    assert p.cronograma[0].pend_seguro + p.cronograma[0].pend_interes > 0
+    assert p.cronograma[-1].pend_seguro == D("0.00") and p.cronograma[-1].pend_interes == D("0.00")
+    # El interes del periodo 2 (120.00 = 60.00 pendiente + 60.00 del periodo) no capitaliza el pendiente
+    assert p.cronograma[1].interes == D("120.00")
+    assert any("pago diferido" in r for r in p.restricciones_activas)
+
+
+def test_pagos_desde_capital_con_pendientes():
+    pagos = O.pagos_desde_capital(PROD, casos.DESEMBOLSO, N, [0, 800, 1100, 1100], [61.34, 0, 0, 0])
+    fechas = F.fechas_pago(casos.DESEMBOLSO, N, PROD.dias_periodo)
+    crono = F.cronograma(PROD.monto, PROD.tea, casos.DESEMBOLSO, fechas, pagos, PROD.seguro_anual)
+    assert F.verificar(PROD.monto, crono) == []
+    assert pagos[0] == D("0.00")
+
+
+def test_diagnostico_identifica_bloqueo():
+    p_enc = O.construir_plan(PROD, casos.DESEMBOLSO, N, [376.24, 1091.26, 2267.86, 3438.53],
+                             op=O.Opciones(tipo="determinista", enc_max=0.15))
+    assert not p_enc.viable and "encarecimiento maximo" in p_enc.diagnostico
+
+    p_liq = O.construir_plan(PROD, casos.DESEMBOLSO, N, [-50, 1500, 2000, 3000],
+                             op=O.Opciones(tipo="determinista", enc_max=0.50))
+    assert not p_liq.viable and "liquidez/reserva" in p_liq.diagnostico
+
+    p_tope = O.construir_plan(PROD, casos.DESEMBOLSO, N, [100, 100, 100, 100],
+                              op=O.Opciones(tipo="determinista"))
+    assert not p_tope.viable and "tope Cuota/Utilidad" in p_tope.diagnostico
+
+    p_conc = O.construir_plan(PROD, casos.DESEMBOLSO, N, [0, 0, 100, 6000],
+                              op=O.Opciones(tipo="robusto", enc_max=1.0))
+    assert not p_conc.viable and "concentracion maxima" in p_conc.diagnostico
+
+
+def test_milp_coincide_con_oraculo_enum():
+    p_enum = O.construir_plan(PROD, casos.DESEMBOLSO, N, U50, U10, O.Opciones(tipo="robusto", metodo="enum", paso=50))
+    p_milp = O.construir_plan(PROD, casos.DESEMBOLSO, N, U50, U10, O.Opciones(tipo="robusto", metodo="milp"))
+    assert p_enum.viable and p_milp.viable
+    assert F.verificar(PROD.monto, p_milp.cronograma) == []
+    assert sum(p_milp.pagos) <= sum(p_enum.pagos) + D("0.05")
+    assert p_milp.restricciones_activas
