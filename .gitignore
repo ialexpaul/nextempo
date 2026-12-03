@@ -1,0 +1,13 @@
+# Confidencial: la documentacion vive FUERA del repo (carpeta Documentacion/). Doble seguro:
+Documentacion/
+docs_privado/
+*.pdf
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# Datos pesados
+data/raw/
+*.parquet
