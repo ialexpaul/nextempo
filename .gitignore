@@ -11,3 +11,4 @@ __pycache__/
 # Datos pesados
 data/raw/
 *.parquet
+presentacion/*.pptx
