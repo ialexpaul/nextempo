@@ -1,0 +1,16 @@
+{
+  "serie": "PN01778AM arroz nacional",
+  "entrenado_hasta": 2025,
+  "pronostica": 2026,
+  "variables": [
+    "mes",
+    "indice_1a",
+    "indice_2a",
+    "indice_3a",
+    "indice_hist",
+    "precip_1a",
+    "temp_1a",
+    "precip_hist",
+    "temp_hist"
+  ]
+}
