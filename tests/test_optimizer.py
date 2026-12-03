@@ -75,3 +75,12 @@ def test_diagnostico_identifica_bloqueo():
     p_conc = O.construir_plan(PROD, casos.DESEMBOLSO, N, [0, 0, 100, 6000],
                               op=O.Opciones(tipo="robusto", enc_max=1.0))
     assert not p_conc.viable and "concentracion maxima" in p_conc.diagnostico
+
+
+def test_milp_coincide_con_oraculo_enum():
+    p_enum = O.construir_plan(PROD, casos.DESEMBOLSO, N, U50, U10, O.Opciones(tipo="robusto", metodo="enum", paso=50))
+    p_milp = O.construir_plan(PROD, casos.DESEMBOLSO, N, U50, U10, O.Opciones(tipo="robusto", metodo="milp"))
+    assert p_enum.viable and p_milp.viable
+    assert F.verificar(PROD.monto, p_milp.cronograma) == []
+    assert sum(p_milp.pagos) <= sum(p_enum.pagos) + D("0.05")
+    assert p_milp.restricciones_activas
