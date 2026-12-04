@@ -1,0 +1,29 @@
+caso,plan,escenario,viable,deficit,cuotas_sobre_tope,concentracion_%,costo,tcea_%,caida_soportada,recomendado,concilia
+CP-01,cuota fija,base (P50),True,412.51,2.0,25.8,154.99,27.51,,False,True
+CP-01,cuota fija,adverso (choque),True,812.51,2.0,25.8,154.99,27.51,,False,True
+CP-01,cuota fija,estres (P10),True,1554.08,3.0,25.8,154.99,27.51,,False,True
+CP-01,determinista,-,False,,,,,,,False,True
+CP-01,robusto,-,False,,,,,,,False,True
+CP-02,cuota fija,base (P50),True,0.0,0.0,9.3,1103.29,27.51,0.1331,True,True
+CP-02,cuota fija,adverso (choque),True,0.0,0.0,9.3,1103.29,27.51,0.1331,True,True
+CP-02,cuota fija,estres (P10),True,0.0,2.0,9.3,1103.29,27.51,0.1331,True,True
+CP-02,determinista,base (P50),True,0.0,0.0,17.2,750.78,27.51,0.1001,False,False
+CP-02,determinista,adverso (choque),True,0.0,1.0,17.2,750.78,27.51,0.1001,False,False
+CP-02,determinista,estres (P10),True,0.0,7.0,17.2,750.78,27.51,0.1001,False,False
+CP-02,robusto,base (P50),True,0.0,0.0,17.1,784.28,27.51,0.1076,False,False
+CP-02,robusto,adverso (choque),True,0.0,0.0,17.1,784.28,27.51,0.1076,False,False
+CP-02,robusto,estres (P10),True,0.0,6.0,17.1,784.28,27.51,0.1076,False,False
+CP-04,cuota fija,base (P50),True,0.0,0.0,25.8,154.99,27.51,0.1875,True,True
+CP-04,cuota fija,adverso (choque),True,0.0,0.0,25.8,154.99,27.51,0.1875,True,True
+CP-04,cuota fija,estres (P10),True,0.0,4.0,25.8,154.99,27.51,0.1875,True,True
+CP-04,determinista,base (P50),True,0.0,0.0,33.8,122.33,27.51,0.1434,False,True
+CP-04,determinista,adverso (choque),True,0.0,1.0,33.8,122.33,27.51,0.1434,False,True
+CP-04,determinista,estres (P10),True,0.0,3.0,33.8,122.33,27.51,0.1434,False,True
+CP-04,robusto,base (P50),True,0.0,0.0,34.5,135.14,27.51,0.1558,False,True
+CP-04,robusto,adverso (choque),True,0.0,0.0,34.5,135.14,27.51,0.1558,False,True
+CP-04,robusto,estres (P10),True,0.0,3.0,34.5,135.14,27.51,0.1558,False,True
+CP-05,cuota fija,base (P50),True,2819.29,4.0,25.8,154.99,27.51,,False,True
+CP-05,cuota fija,adverso (choque),True,2919.29,4.0,25.8,154.99,27.51,,False,True
+CP-05,cuota fija,estres (P10),True,4422.66,4.0,25.8,154.99,27.51,,False,True
+CP-05,determinista,-,False,,,,,,,False,True
+CP-05,robusto,-,False,,,,,,,False,True
