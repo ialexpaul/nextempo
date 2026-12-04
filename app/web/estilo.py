@@ -182,6 +182,10 @@ table.t th {color:#6a7a6e; font-weight:800;}
 table.t td {font-weight:600;}
 table.t .n {text-align:right; white-space:nowrap;}
 table.t tr:last-child td {border-bottom:none;}
+.etiqueta {display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:800; white-space:nowrap;}
+.etiqueta.ok {background:#dff5da; color:#1b5e20;}
+.etiqueta.aviso {background:#fff1d1; color:#6b4300;}
+.etiqueta.neutro {background:#e8edf0; color:#37474f;}
 table.t tr:hover td {background:#f4fbf0;}
 @media (max-width:980px) {.marco, .fila-portada, .dos, .mitades {grid-template-columns:minmax(0,1fr);} aside {position:static; height:auto;}
   .indicadores {grid-template-columns:repeat(2,minmax(0,1fr));}}

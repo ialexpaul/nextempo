@@ -37,3 +37,16 @@ def test_las_tarjetas_dicen_de_que_plan_son_y_siguen_la_recomendacion():
     activo = 'class="boton activa" data-comparar="{}"'
     assert activo.format("cuota fija") in vista.panel(r) and "S/ 1,103.29" in vista.panel(r)
     assert activo.format("robusto") in vista.panel(r, "robusto")
+
+
+@pytest.mark.parametrize("cid, texto", [("CP-01", "Valle de Jequetepeque"), ("CP-04", "El Porvenir"), ("CP-02", "Trujillo")])
+def test_cada_caso_muestra_su_contexto_real(cid, texto):
+    html = servidor.calcular(*servidor.clave_de(cid), rapido=True)
+    pagina = vista.panel(html)
+    assert "Contexto real del caso" in pagina and texto in pagina
+    assert "Dato real" in pagina and "Supuesto" in pagina
+
+
+def test_el_clima_del_arroz_se_muestra_como_descartado():
+    pagina = vista.panel(servidor.calcular(*servidor.clave_de("CP-01"), rapido=True))
+    assert "Probado y descartado" in pagina and "sin mejora real" in pagina
