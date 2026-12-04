@@ -5,6 +5,7 @@ import html
 import re
 from datetime import date
 
+import contexto
 import graficos
 from estilo import CSS, FIJA, VERDE, icono, ilustracion
 from nextempo import casos_demo as cd, demo_arroz as d, perfiles
@@ -211,7 +212,8 @@ def panel(r: dict, comparar: str = "") -> str:
               + "</div><div>"
               + graficos.banda("Ciclo del sector (1.0 = promedio)", MESES, anual.p10, anual.p50, anual.p90,
                                "Mes típico (P50)", moneda=False)
-              + f'</div></div><div class="tarjeta nota">{e(pulir(perfiles.explicar(caso.perfil, r["fechas"][0].month)))}</div>')
+              + f'</div></div><div class="tarjeta nota">{e(pulir(perfiles.explicar(caso.perfil, r["fechas"][0].month)))}</div>'
+              + contexto.ficha(caso.perfil))
 
     metodo = tabla(["Tema", "Cómo se trata"], [
         ("Ciclo de ingresos", "Se estima con series públicas del sector; no son las ventas de cada negocio."),

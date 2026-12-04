@@ -52,7 +52,17 @@ existencia y del formato se hizo el 2026-12-03; el script esta probado solo con 
   ene-2005 a dic-2022. https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/RD38347BM/html
 - La Libertad, total exportaciones: RD38357BM, 2005 a 2022 (referencia).
 - Advertencia: los meses de veda aparecen como valores muy bajos o sin dato; no mezclar sin decidir como tratarlos.
-- Sin serie hallada: calzado de El Porvenir y comercio/servicios de Trujillo (ciclo declarado como supuesto).
+- Calzado de El Porvenir: se usa la produccion nacional de calzado (BCRP PN02047AM, 2015-2025, en `series_perfiles.csv`);
+  casi no tiene ciclo. No hay serie publica de **ventas** de calzado: las campanas (escolar, Dia de la Madre, Fiestas
+  Patrias, Navidad) son un supuesto declarado en la ficha de la pantalla.
+- Comercio/servicios de Trujillo: sin serie de ventas. Como referencia (no entra al calculo) se muestra el PBI comercial
+  nacional (`pbi_comercio_nacional`, maximo en diciembre, minimo en enero).
+
+## 8. Prueba del clima en el arroz (`python data/prueba_clima.py`)
+Salida: `data/processed/prueba_clima.csv`. Se comparo el indice estacional solo contra el indice mas la temperatura
+(rezagos de 2 a 4 meses), dejando un anio fuera cada vez. Correlacion maxima 0.14 con temperatura o lluvia; el error
+medio (MAE) fue 44.1 solo con el indice y 43.8 a 44.5 con clima. Conclusion: el clima **no mejora** el pronostico y no
+entra al modelo (se informa tal cual, como pidio el asesor).
 
 ## Indice estacional (`data/processed/indice_estacional.csv`)
 Indice = valor del mes / promedio mensual del mismo anio. Anios completos 2015-2025 (11).

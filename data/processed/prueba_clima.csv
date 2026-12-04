@@ -1,0 +1,5 @@
+rezago_meses,correlacion_temperatura,correlacion_lluvia,mae_solo_indice,mae_con_temperatura
+0,0.1,-0.103,44.1,44.4
+2,0.073,-0.108,44.1,44.5
+3,0.102,-0.135,44.1,44.1
+4,0.118,-0.084,44.1,43.8
