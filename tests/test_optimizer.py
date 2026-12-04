@@ -64,7 +64,7 @@ def test_diagnostico_identifica_bloqueo():
                              op=O.Opciones(tipo="determinista", enc_max=0.15))
     assert not p_enc.viable and "encarecimiento maximo" in p_enc.diagnostico
 
-    p_liq = O.construir_plan(PROD, casos.DESEMBOLSO, N, [-50, 1500, 2000, 3000],
+    p_liq = O.construir_plan(PROD, casos.DESEMBOLSO, N, [-5000, 1000, 2000, 3000],
                              op=O.Opciones(tipo="determinista", enc_max=0.50))
     assert not p_liq.viable and "liquidez/reserva" in p_liq.diagnostico
 
@@ -94,3 +94,25 @@ def test_tope_por_cuota_no_excede_por_redondeo():
     assert p.viable
     assert F.verificar(prod_2500.monto, p.cronograma) == []
     assert S.evaluar(prod_2500, p, u_base)["cuotas_sobre_tope"] == 0
+
+
+def test_perdida_inicial_da_cuota_cero_y_avisa():
+    u = [-50, 1500, 2000, 3000]
+    p = O.construir_plan(PROD, casos.DESEMBOLSO, N, u, op=O.Opciones(tipo="determinista", enc_max=0.50))
+    assert p.viable and p.pagos[0] == D("0.00")
+    assert F.verificar(PROD.monto, p.cronograma) == []
+    assert any("acumula perdida" in r for r in p.restricciones_activas)
+    assert S.evaluar(PROD, p, u)["cuotas_sobre_tope"] == 0      # cuota cero con perdida no excede el tope
+    assert S.evaluar(PROD, p, u)["deficit"] == 50               # la perdida del negocio sigue a la vista
+
+
+def test_redondeo_nunca_deja_cuotas_negativas():
+    capital = [1000.006] * 8 + [0.0] * 4                         # redondear una a una sumaria de mas
+    capital[7] = 8000 - sum(capital[:7])
+    from dataclasses import replace
+    prod = replace(PROD, monto=D(8000))
+    pagos = O.pagos_desde_capital(prod, casos.DESEMBOLSO, 12, capital)
+    crono = F.cronograma(prod.monto, prod.tea, casos.DESEMBOLSO,
+                         F.fechas_pago(casos.DESEMBOLSO, 12, prod.dias_periodo), pagos, prod.seguro_anual)
+    assert all(x >= 0 for x in pagos) and F.verificar(prod.monto, crono) == []
+    assert pagos[8:] == [D("0.00")] * 4

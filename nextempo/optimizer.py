@@ -5,7 +5,8 @@ Formulacion (lineal en el capital c_t y pendiente p_t de cada cuota, con n perio
   x_t = c_t + k*saldo_{t-1} + p_{t-1} - p_t >= 0  (p_{-1} = 0, p_{n-1} = 0)
   Restricciones por escenario s (base / adverso):
     - tope Cuota/Utilidad:  x_t <= factor * max(u_{s,t}, 0)
-    - liquidez/reserva:     sum_{tau<=t} x_tau <= sum_{tau<=t} u_{s,tau}
+    - liquidez/reserva:     sum_{tau<=t} x_tau <= max(sum_{tau<=t} u_{s,tau}, 0)
+      (si el negocio acumula perdida, la cuota es cero: el plan no agrega salida de caja; se avisa en el plan)
   Duras: capital por cuota <= conc_max*M (y_t binaria: hay capital en la cuota), pieza minima de capital,
          prelacion (si y_t=1 entonces p_t=0: no se paga capital con pendientes),
          encarecimiento <= enc_max sobre el costo de la cuota fija, cero pendientes al vencimiento.
@@ -71,7 +72,8 @@ def _resolver_milp(M, k, n, escenarios, ft, conc, capmin, costo_max):
         for t in range(n):                              # tope por cuota
             filas.append(Ax[t]); lb.append(-np.inf); ub.append(max(ft * max(float(u[t]), 0.0) - 0.02, 0.0) - bx)
         for t in range(n):                              # liquidez acumulada
-            filas.append(cum[t]); lb.append(-np.inf); ub.append(float(np.sum(u[:t + 1])) - (t + 1) * bx)
+            tope_liq = max(float(np.sum(u[:t + 1])) - 0.02, 0.0)   # margen por redondeo a centavos
+            filas.append(cum[t]); lb.append(-np.inf); ub.append(tope_liq - (t + 1) * bx)
     e = np.zeros(nv); e[:n] = 1.0
     filas.append(e); lb.append(M); ub.append(M)         # suma de capital = monto
     for t in range(n):
@@ -123,8 +125,8 @@ def _resolver_enum(M, k, n, escenarios, ft, conc, capmin, costo_max, paso):
     ok &= (x.sum(axis=1) - M <= costo_max + 1e-9)
     for u in escenarios:
         u = np.asarray(u, dtype=float)
-        ok &= (x <= ft * u + 1e-9).all(axis=1)
-        ok &= (cx <= np.cumsum(u) + 1e-9).all(axis=1)
+        ok &= (x <= ft * np.maximum(u, 0.0) + 1e-9).all(axis=1)
+        ok &= (cx <= np.maximum(np.cumsum(u), 0.0) + 1e-9).all(axis=1)
     if not ok.any():
         return None
     costo = np.where(ok, x.sum(axis=1), np.inf)
@@ -143,8 +145,15 @@ def pagos_desde_capital(
     pendientes: Optional[Sequence[float]] = None,
 ) -> List[D]:
     """Convierte capital (y pendientes opcionales) por cuota a pagos exactos en centavos (Decimal) y cierra en cero."""
-    cap = [F.r2(D(str(round(x, 2)))) for x in capital]
-    cap[-1] = prod.monto - sum(cap[:-1])
+    # Se redondea el capital ACUMULADO: asi ninguna cuota sale negativa y los centavos no se van al final
+    cap, exacto, previo = [], D(0), D(0)
+    for i, x in enumerate(capital):
+        exacto += D(str(float(x)))
+        acumulado = prod.monto if i == len(capital) - 1 else min(max(F.r2(exacto), previo), prod.monto)
+        if prod.monto - acumulado <= F.CENT:      # un centavo suelto se cancela en la misma cuota
+            acumulado = prod.monto
+        cap.append(acumulado - previo)
+        previo = acumulado
     pend = [F.r2(D(str(round(x, 2)))) for x in pendientes] if pendientes is not None else [D(0)] * n
     pend[-1] = D(0)
     fechas = F.fechas_pago(desembolso, n, prod.dias_periodo)
@@ -187,7 +196,7 @@ def _restricciones_activas(
             limites.append("pago diferido (pendiente)")
         if any(ft * max(float(u[t]), 0.0) - x_t <= tol for u in escenarios):
             limites.append("tope Cuota/Utilidad")
-        if any(float(sum(u[:t + 1])) - cum_x <= tol for u in escenarios):
+        if any(max(float(sum(u[:t + 1])), 0.0) - cum_x <= tol for u in escenarios):
             limites.append("liquidez/reserva")
         if conc < 1.0 and c_t >= conc * M - tol:
             limites.append(f"concentracion maxima ({conc:.0%})")
@@ -197,6 +206,16 @@ def _restricciones_activas(
             limites.append("cierre de saldo")
         if limites:
             activas.append(f"Cuota {f.n}: {', '.join(limites)}")
+    for u in escenarios:
+        acumulada = np.cumsum([float(v) for v in u])
+        if acumulada.min() < -tol:
+            t = int(acumulada.argmin())
+            activas.append(f"Aviso: el negocio acumula perdida de S/ {-acumulada[t]:.2f} hasta la cuota {t + 1}; "
+                           "el plan no cobra ahi, pero ese faltante debe cubrirse con la reserva u otra fuente")
+            break
+    if op.tipo == "determinista" and max(float(f.capital) for f in crono) > float(prod.conc_max) * M + tol:
+        activas.append(f"Aviso: concentra mas del {float(prod.conc_max):.0%} del capital en una cuota "
+                       "(requiere excepcion)")
     costo_plan = sum(float(f.pago) for f in crono) - M
     if np.isfinite(costo_max) and costo_plan >= costo_max - tol:
         activas.append(f"Plan: tope de encarecimiento ({op.enc_max:.0%})")
@@ -218,12 +237,9 @@ def _diagnosticar_bloqueo(
     M, k, ft = float(prod.monto), _k(prod), float(prod.factor_asesor)
     bloqueos: List[str] = []
     for u in escenarios:
-        cum_u = 0.0
-        for t, ut in enumerate(u):
-            cum_u += float(ut)
-            if cum_u < -1e-6:
-                bloqueos.append(f"liquidez/reserva (utilidad acumulada negativa en cuota {t + 1}: S/ {cum_u:.2f})")
-                break
+        cum_u = float(sum(u))
+        if cum_u < M - 1e-6:
+            bloqueos.append(f"liquidez/reserva (utilidad acumulada del plazo S/ {cum_u:.2f} < monto S/ {M:.2f})")
         cap_tope = sum(ft * max(float(ut), 0.0) for ut in u)
         if cap_tope < M - 1e-6:
             bloqueos.append(f"tope Cuota/Utilidad insuficiente (suma de topes S/ {cap_tope:.2f} < monto S/ {M:.2f})")
@@ -271,6 +287,10 @@ def construir_plan(prod: Producto, desembolso: date, n: int,
     pagos = pagos_desde_capital(prod, desembolso, n, cap, pend)
     fechas = F.fechas_pago(desembolso, n, prod.dias_periodo)
     crono = F.cronograma(prod.monto, prod.tea, desembolso, fechas, pagos, prod.seguro_anual)
+    problemas = F.verificar(prod.monto, crono) + [f"Cuota {f.n} negativa" for f in crono if f.pago < 0]
+    if problemas:
+        return Plan(tipo=op.tipo, pagos=[], viable=False,
+                    diagnostico="El cronograma no concilia: " + "; ".join(problemas) + ".")
     activas = _restricciones_activas(prod, crono, escenarios, op, conc, costo_max)
     return Plan(tipo=op.tipo, pagos=pagos, cronograma=crono,
                 tcea=F.tcea(prod.monto, desembolso, fechas, pagos),
