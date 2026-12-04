@@ -24,6 +24,15 @@ def cuotas_sobre_tope(prod: Producto, plan: Plan, utilidad: Sequence) -> int:
     return sum(float(x) > tope(prod, u) + 1e-9 for x, u in zip(plan.pagos, utilidad))
 
 
+def _reserva_pieza(prod: Producto, plan: Plan, i: int, capital_min: float = 0.05) -> bool:
+    """La cuota siguiente lleva justo la pieza minima y juntas superarian la concentracion maxima."""
+    if i + 1 >= len(plan.cronograma):
+        return False
+    M = float(prod.monto)
+    actual, siguiente = float(plan.cronograma[i].capital), float(plan.cronograma[i + 1].capital)
+    return abs(siguiente - capital_min * M) <= 1.0 and actual + siguiente > float(prod.conc_max) * M
+
+
 def explicar_cuotas(prod: Producto, plan: Plan, escenarios: Dict[str, Sequence]) -> pd.DataFrame:
     """Una fila por cuota con su motivo.
 
@@ -46,7 +55,8 @@ def explicar_cuotas(prod: Producto, plan: Plan, escenarios: Dict[str, Sequence])
         if deuda_previa <= 0:
             motivo = "Sin cuota: la deuda ya quedo cancelada."
         elif cuota == 0:
-            causa = "la utilidad es negativa" if limite <= 0 else "el capital se programa en otros periodos"
+            causa = (f"la utilidad del escenario {manda} es negativa" if limite <= 0
+                     else "el capital se programa en otros periodos")
             motivo = f"Cuota cero porque {causa}."
             if pendiente > 0:
                 motivo += f" Quedan S/ {pendiente:.2f} de seguro e interes pendientes, sin capitalizarse."
@@ -62,6 +72,9 @@ def explicar_cuotas(prod: Producto, plan: Plan, escenarios: Dict[str, Sequence])
                       f"del escenario {manda}.")
         elif plan.tipo == "robusto" and capital >= float(prod.conc_max) * float(prod.monto) - TOL:
             motivo = f"Cuota {nivel}: limitada por el maximo de {float(prod.conc_max):.0%} del capital en una cuota."
+        elif plan.tipo == "robusto" and _reserva_pieza(prod, plan, i):
+            motivo = (f"Cuota {nivel}: deja la pieza minima de capital para la siguiente, porque pagar todo el saldo "
+                      f"aqui superaria el {float(prod.conc_max):.0%} del capital en una cuota.")
         elif float(f.saldo) == 0:
             motivo = f"Cuota {nivel}: paga el saldo que quedaba y cancela la deuda."
         else:
