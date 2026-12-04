@@ -7,7 +7,7 @@ from datetime import date
 
 import contexto
 import graficos
-from estilo import CSS, FIJA, VERDE, icono, ilustracion
+from estilo import CSS, FIJA, VERDE, icono, logo_caja
 from nextempo import casos_demo as cd, demo_arroz as d, perfiles
 
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -61,7 +61,8 @@ def _comparado(valor: float, referencia: float):
 
 
 def _kpi(ico, rotulo, cifra, insignia, tono, i) -> str:
-    return (f'<div class="tarjeta kpi" style="animation-delay:{i * .08:.2f}s"><div class="cab">{icono(ico, 46)}'
+    return (f'<div class="tarjeta kpi" style="animation-delay:{i * .05:.2f}s"><div class="cab">'
+            f'<span class="ico-caja">{icono(ico, 18)}</span>'
             f'<span class="rotulo">{rotulo}</span></div><div class="cifra">{cifra}</div>'
             f'<span class="insignia {tono}">{insignia}</span></div>')
 
@@ -86,7 +87,7 @@ def panel(r: dict, comparar: str = "") -> str:
     def metrica(plan, escenario, col):
         return float(t[(t["plan"] == plan) & (t["escenario"] == escenario)][col].iloc[0])
 
-    # portada y recomendacion
+    # veredicto y accion principal
     cambiado = caso.cuotas != original.cuotas or caso.desembolso != original.desembolso
     tono, ico, titulo = {"robusto": ("bien", "visto", "Plan variable"), "fija": ("bien", "visto", "Cuota fija"),
                          "determinista": ("medio", "alerta", "Variable con observaciones"),
@@ -99,29 +100,25 @@ def panel(r: dict, comparar: str = "") -> str:
         cifras = (("Cuota más baja", f"S/ {float(min(planes[recomendado].pagos)):,.0f}"),
                   ("Cuota más alta", f"S/ {float(max(planes[recomendado].pagos)):,.0f}"))
     cajas = "".join(f"<div>{a}<b>{b}</b></div>" for a, b in cifras)
-    aviso = '<span class="chip aviso">Plazo o fecha cambiados: requiere confirmación</span>' if cambiado else ""
+    aviso = (f'<div class="alerta" style="margin-bottom:14px">{icono("alerta", 16)}'
+             '<span>Plazo o fecha cambiados: requiere confirmación</span></div>' if cambiado else "")
     accion = (_boton_cambio("Probar la mejor alternativa &rarr;", r["palancas"][0], "boton fuerte")
               if r["palancas"] else "")
     if r.get("pendiente"):
         accion = '<button class="boton fuerte" disabled data-pendiente>Buscando alternativas...</button>'
     portada = (
-        '<div class="fila-portada"><div class="tarjeta portada"><div class="texto">'
-        '<div class="titulo">El pago sigue<br>el <i>ritmo</i> del negocio</div>'
-        f'<div class="sub">{e(pulir(original.nombre.split(":")[0]))}</div>'
-        f'<span class="chip">{soles(caso.monto)}</span><span class="chip">{caso.cuotas} cuotas de 30 días</span>'
-        f'<span class="chip">Desembolso {corta(caso.desembolso)}</span><span class="chip">TEA {float(prod.tea):.2%}</span>'
-        f'{aviso}</div>{ilustracion()}</div>'
-        f'<div class="columna"><div class="tarjeta veredicto {tono}"><div>'
+        f'{aviso}<div class="tarjeta veredicto {tono}"><div>'
         f'<span class="sello">{"ALTO" if codigo == "no_viable" else "RECOMENDADO"}</span>'
-        f'<div class="titular">{icono(ico, 38)}<strong>{titulo}</strong></div><div class="detalle">{e(detalle)}</div></div>'
-        f'<div class="cifras">{cajas}</div></div><div id="accion">{accion}</div></div></div>')
+        f'<div class="titular">{icono(ico, 22)}<strong>{titulo}</strong></div><div class="detalle">{e(detalle)}</div></div>'
+        f'<div class="veredicto-lado"><div class="cifras">{cajas}</div><div id="accion">{accion}</div></div></div>')
 
     # de que plan son las cifras
     marca = "" if codigo == "no_viable" else " · recomendado"
     botones = "".join(f'<button class="boton{" activa" if k == principal else ""}" data-comparar="{k}">'
                       f'{NOMBRES[k]}{marca if k == recomendado else ""}</button>' for k in opciones)
-    nota = " (solo de referencia: no se recomienda emitirla)" if codigo == "no_viable" else ""
-    selector = f'<div class="comparar"><span>Las cifras de abajo son de:</span>{botones}<span>{nota}</span></div>'
+    nota = '<span class="nota-ref">Solo de referencia: no se recomienda emitirla</span>' if codigo == "no_viable" else ""
+    selector = (f'<div class="barra-plan"><span class="etq">Indicadores y cronograma para:</span>'
+                f'<div class="comparar">{nota}<div class="grupo-seg">{botones}</div></div></div>')
 
     # indicadores
     base, adverso = metrica(principal, BASE, "deficit"), metrica(principal, ADVERSO, "deficit")
@@ -179,7 +176,7 @@ def panel(r: dict, comparar: str = "") -> str:
                     [[m.n, corta(date.fromisoformat(m.fecha)), soles(v), soles(m.utilidad), soles(m.tope), soles(m.cuota),
                       pulir(m.motivo)] for m, v in zip(r["motivos"][principal].itertuples(), r["ingresos"].p50)],
                     numericas=(2, 3, 4, 5))
-    cuotas += "".join(f'<div class="alerta">{e(pulir(a[7:]))}</div>'
+    cuotas += "".join(f'<div class="alerta">{icono("alerta", 16)}<span>{e(pulir(a[7:]))}</span></div>'
                       for a in planes[principal].restricciones_activas if a.startswith("Aviso: "))
 
     # alternativas
@@ -295,7 +292,7 @@ principal.addEventListener('click', ev => {
 iniciar(); cargar();
 // las tipografias se piden al final: si internet esta lento, la pagina no se queda cargando
 window.addEventListener('load', () => document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet',
-  href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap'})));
+  href: 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Mona+Sans:wght@500;600;700;800&family=Urbanist:wght@500;600;700&display=swap'})));
 """
 
 
@@ -309,16 +306,21 @@ def pagina(casos_json: str) -> str:
         '<meta name="viewport" content="width=device-width, initial-scale=1"><title>NexTempo</title>'
         '<link rel="icon" href="data:,">'
         f'<style>{CSS}</style></head><body><div class="aviso-carga"></div><div class="marco"><aside>'
-        f'<div class="logo">{icono("monedas", 48)}<b>Nex<i>Tempo</i></b></div>'
-        '<div class="nota">Cajathon 2026 · NEG-01 · NEXTECH</div><hr>'
-        f'<label for="cid">Caso</label><select id="cid">{opciones}</select>'
-        '<label for="monto">Monto del crédito (S/)</label><input id="monto" type="number" min="250" max="20000" step="250">'
-        '<label for="cuotas">Número de cuotas (una cada 30 días)</label><input id="cuotas" type="number" min="3" max="14">'
+        f'<div class="logo">{logo_caja()}'
+        '<div class="marca-sub"><b>NexTempo</b><span>NEXTECH</span></div></div><hr>'
+        f'<label for="cid">{icono("maletin", 14)}<span>Caso</span></label><select id="cid">{opciones}</select>'
+        f'<label for="monto">{icono("monedas", 14)}<span>Monto del crédito</span></label>'
+        '<div class="campo-prefijo"><span class="simbolo">S/</span>'
+        '<input id="monto" type="number" min="250" max="20000" step="250"></div>'
+        f'<label for="cuotas">{icono("reloj", 14)}<span>Número de cuotas (cada 30 días)</span></label>'
+        '<input id="cuotas" type="number" min="3" max="14">'
         '<div class="nota" id="plazo"></div>'
-        f'<label for="fecha">Fecha de desembolso</label><select id="fecha">{lista}</select>'
-        '<label for="factor">Cuota máxima sobre la utilidad: <span id="valor"></span></label>'
+        f'<label for="fecha">{icono("calendario", 14)}<span>Fecha de desembolso</span></label>'
+        f'<select id="fecha">{lista}</select>'
+        f'<label for="factor">{icono("tope", 14)}<span>Cuota máxima sobre utilidad</span>'
+        '<span class="badge-val" id="valor"></span></label>'
         '<input id="factor" type="range" min="0.30" max="0.65" step="0.01">'
-        '<div style="margin-top:16px"><button class="boton" id="restablecer">Restablecer solicitud</button></div><hr>'
-        '<div class="nota">Clientes sintéticos y series públicas. La decisión la toman el asesor y el Comité.</div>'
+        f'<div class="lado-acciones"><button class="boton secundario" id="restablecer">{icono("reiniciar", 15)}Restablecer solicitud</button></div>'
+        '<div class="lado-pie"><hr><div class="nota">Clientes sintéticos y series públicas. La decisión la toman el asesor y el Comité.</div></div>'
         '</aside><main></main></div>'
         f"<script>const CASOS = {casos_json};{JS}</script></body></html>")

@@ -50,3 +50,17 @@ def test_cada_caso_muestra_su_contexto_real(cid, texto):
 def test_el_clima_del_arroz_se_muestra_como_descartado():
     pagina = vista.panel(servidor.calcular(*servidor.clave_de("CP-01"), rapido=True))
     assert "Probado y descartado" in pagina and "sin mejora real" in pagina
+
+
+def test_diseno_minimalista_sin_sombras_ni_portada():
+    html_pag = vista.pagina(servidor.casos_json())
+    html_panel = vista.panel(servidor.calcular(*servidor.clave_de("CP-01"), rapido=True))
+    assert "box-shadow" not in html_pag and "box-shadow" not in html_panel
+    assert "Fredoka" not in html_pag
+    for fuente in ("Geist", "Inter", "Mona Sans", "Urbanist"):
+        assert fuente in html_pag
+    assert "El pago sigue" not in html_panel
+    assert 'class="escena"' not in html_panel and 'class="tarjeta portada"' not in html_panel
+    assert "data:image/svg+xml" not in html_pag and "data:image/svg+xml" not in html_panel
+    assert "Caja Trujillo" in html_pag and 'class="logo-caja"' in html_pag
+    assert 'class="campo-prefijo"' in html_pag

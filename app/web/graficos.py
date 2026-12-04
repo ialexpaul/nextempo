@@ -5,32 +5,33 @@ from math import ceil, floor, log10
 from estilo import FIJA, GRIS, TINTA, TOPE, VERDE
 
 ESTILO = f"""<style>
-.g {{font-family:'Urbanist','Segoe UI',sans-serif; background:rgba(255,255,255,.92); border-radius:24px; padding:18px 20px;
-  box-shadow:0 12px 32px rgba(20,70,35,.08);}}
-.g .cabeza {{font-size:16px; font-weight:800; color:{TINTA}; margin-bottom:8px;}}
+.g {{font-family:'Inter','Geist','Urbanist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#ffffff;
+  border:1px solid #e4e6ea; border-radius:14px; padding:18px 20px;}}
+.g .cabeza {{font-family:'Mona Sans','Geist','Inter',sans-serif; font-size:15px; font-weight:700; color:{TINTA};
+  letter-spacing:-.01em; margin-bottom:10px;}}
 .g svg {{width:100%; height:auto; display:block; overflow:visible;}}
-.g text {{font-family:'Urbanist','Segoe UI',sans-serif; font-size:13px; font-weight:700; fill:{GRIS};}}
+.g text {{font-family:'Inter','Geist','Urbanist',-apple-system,sans-serif; font-size:12.5px; font-weight:600; fill:{GRIS};}}
 .g .barra {{transform-box:fill-box; transform-origin:50% 100%; animation:subir .9s cubic-bezier(.2,.9,.25,1.15) backwards;}}
 .g .traza {{stroke-dasharray:1 1; animation:trazar 1.4s ease .3s backwards;}}
 .g .aparece {{animation:ver .7s ease .8s backwards;}}
 .g .col .valor {{opacity:0; transition:opacity .15s;}}
 .g .col:hover .valor {{opacity:1;}}
-.g .col:hover .barra {{filter:brightness(1.12);}}
+.g .col:hover .barra {{filter:brightness(1.06);}}
 .g .col .fondo {{fill:transparent;}}
-.g .col:hover .fondo {{fill:rgba(10,174,44,.08);}}
-.g .valor text, .g text.fuerte {{fill:{TINTA}; font-weight:800;}}
-.g .leyenda {{display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; font-size:13px; font-weight:800; color:{TINTA};}}
-.g .leyenda i {{display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px;}}
+.g .col:hover .fondo {{fill:rgba(16,163,52,.07);}}
+.g .valor text, .g text.fuerte {{fill:{TINTA}; font-weight:700;}}
+.g .leyenda {{display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; font-size:12.5px; font-weight:600; color:{TINTA};}}
+.g .leyenda i {{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px;}}
 .g .fila {{margin-top:10px;}}
-.g .nombre {{font-size:13.5px; font-weight:800; color:{TINTA}; margin-bottom:5px;}}
+.g .nombre {{font-size:13px; font-weight:600; color:{TINTA}; margin-bottom:5px;}}
 .g .pista {{display:flex; align-items:center; gap:8px; margin-bottom:4px;}}
-.g .riel {{flex:1; height:11px; border-radius:99px; background:#eef2ec; overflow:hidden;}}
+.g .riel {{flex:1; height:10px; border-radius:99px; background:#eceef2; overflow:hidden;}}
 .g .lleno {{height:100%; border-radius:99px; transform-origin:left; animation:crecer 1.1s cubic-bezier(.2,.9,.25,1) backwards;}}
-.g .monto {{width:80px; text-align:right; font-size:12.5px; font-weight:800; color:{TINTA}; font-variant-numeric:tabular-nums;}}
+.g .monto {{width:80px; text-align:right; font-size:12.5px; font-weight:600; color:{TINTA}; font-variant-numeric:tabular-nums;}}
 .g .anillo {{display:flex; align-items:center; gap:16px;}}
-.g .anillo svg {{width:104px; flex:0 0 104px;}}
+.g .anillo svg {{width:100px; flex:0 0 100px;}}
 .g .arco {{animation:girar 1.3s cubic-bezier(.2,.9,.25,1) .2s backwards;}}
-.g .explica {{font-size:13.5px; font-weight:700; color:{GRIS}; line-height:1.4;}}
+.g .explica {{font-size:13px; font-weight:500; color:{GRIS}; line-height:1.45;}}
 @keyframes subir {{from {{transform:scaleY(0)}}}}
 @keyframes crecer {{from {{transform:scaleX(0)}}}}
 @keyframes trazar {{from {{stroke-dashoffset:1}}}}
@@ -57,7 +58,7 @@ def _ejes(maximo: float, moneda: bool, w: int = W):
     def y(v):
         return round(H - ABAJO - (H - ABAJO - ARRIBA) * v / tope, 1)
 
-    rejilla = "".join(f'<line x1="{IZQ}" x2="{w}" y1="{y(m)}" y2="{y(m)}" stroke="#e6ede4"/>'
+    rejilla = "".join(f'<line x1="{IZQ}" x2="{w}" y1="{y(m)}" y2="{y(m)}" stroke="#eceef2"/>'
                       f'<text x="{IZQ - 10}" y="{y(m) + 4}" text-anchor="end">{f"S/ {m:,.0f}" if moneda else f"{m:g}"}</text>'
                       for m in marcas)
     return y, rejilla
@@ -126,7 +127,7 @@ def anillo(titulo: str, dentro: int, total: int, texto: str) -> str:
     color = VERDE if dentro == total else TOPE
     arco = (f'<circle class="arco" cx="21" cy="21" r="15.915" fill="none" stroke="{color}" stroke-width="5.5" '
             f'stroke-linecap="round" stroke-dasharray="{pct:.1f} {100 - pct:.1f}" transform="rotate(-90 21 21)"/>') if dentro else ""
-    svg = ('<svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#eef2ec" stroke-width="5.5"/>'
+    svg = ('<svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#eceef2" stroke-width="5.5"/>'
            f'{arco}<text class="fuerte" x="21" y="24" text-anchor="middle" style="font-size:8.5px">{dentro}/{total}</text></svg>')
     return _tarjeta(titulo, f'<div class="anillo">{svg}<div class="explica">{html.escape(texto)}</div></div>')
 
@@ -149,7 +150,7 @@ def banda(titulo: str, ejes, p10, p50, p90, nombre: str, moneda: bool = True) ->
                      f'stroke="#ffffff" stroke-width="3"/><g class="valor"><text x="{(IZQ + w) / 2}" y="16" text-anchor="middle">'
                      f'{html.escape(etiqueta)}: {t[1]} (rango {t[0]} a {t[2]})</text></g>'
                      f'<text x="{x}" y="{H - 8}" text-anchor="middle">{html.escape(etiqueta) if i % salto == 0 else ""}</text></g>')
-    cuerpo = (f'<svg viewBox="0 0 {w} {H}">{rejilla}<path class="aparece" d="{area}" fill="rgba(10,174,44,.16)"/>{columnas}'
+    cuerpo = (f'<svg viewBox="0 0 {w} {H}">{rejilla}<path class="aparece" d="{area}" fill="rgba(16,163,52,.13)"/>{columnas}'
               f'<path class="traza" pathLength="1" d="{camino}" fill="none" stroke="{VERDE}" stroke-width="3.5" '
               f'stroke-linejoin="round" pointer-events="none"/></svg>')
     return _tarjeta(titulo, cuerpo + _leyenda([(nombre, VERDE), ("Rango P10 a P90", "#cdeeca")]))
