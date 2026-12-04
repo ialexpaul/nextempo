@@ -6,18 +6,21 @@ intereses -> capital, lo impago queda pendiente y NO se capitaliza ni genera int
 from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP, getcontext
+from functools import lru_cache
 from typing import List, Sequence
 
 from .contrato import FilaCronograma
 
 getcontext().prec = 40
 CENT = Decimal("0.01")
+PRECISION = Decimal("1e-14")   # las biparticiones paran aqui: muy por debajo del centavo
 
 
 def r2(x: Decimal) -> Decimal:
     return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
+@lru_cache(maxsize=4096)          # la potencia decimal es lenta y se repite miles de veces
 def factor_periodo(tea: Decimal, dias: int) -> Decimal:
     """(1+TEA)^(dias/360) - 1"""
     return (Decimal(1) + tea) ** (Decimal(dias) / Decimal(360)) - Decimal(1)
@@ -63,7 +66,7 @@ def cuota_fija(monto: Decimal, tea: Decimal, desembolso: date, n: int,
     """Cuota constante (la ultima ajusta centavos para cerrar en cero)."""
     fechas = fechas_pago(desembolso, n, dias_periodo)
     lo, hi = Decimal(0), Decimal(monto) * 2
-    for _ in range(200):
+    while hi - lo > PRECISION:
         mid = (lo + hi) / 2
         fl = cronograma(monto, tea, desembolso, fechas, [mid] * n, seguro_anual)
         deuda = fl[-1].saldo + fl[-1].pend_seguro + fl[-1].pend_interes
@@ -92,7 +95,7 @@ def tcea(monto: Decimal, desembolso: date, fechas: Sequence[date], pagos: Sequen
         return sum((Decimal(p) / (Decimal(1) + r) ** (Decimal((f - desembolso).days) / Decimal(360))
                     for f, p in zip(fechas, pagos)), Decimal(0))
     lo, hi = Decimal("0"), Decimal("20")
-    for _ in range(200):
+    while hi - lo > PRECISION:
         mid = (lo + hi) / 2
         if valor(mid) > monto:
             lo = mid

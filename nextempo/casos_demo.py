@@ -11,6 +11,7 @@ Uso (desde la raiz):  python -m nextempo.casos_demo
 """
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal as D
@@ -38,6 +39,7 @@ class Caso:
     cliente: Cliente
     retraso: D = d.RETRASO
     sobrecosto: D = d.SOBRECOSTO
+    factor: D = D("0.55")
 
 
 def _cliente(rubro: str, zona: str, ventas: int, costos: int) -> Cliente:
@@ -57,8 +59,18 @@ CASOS: Dict[str, Caso] = {
 }
 
 
+# La pantalla pide calculos desde varios hilos: se arman de uno en uno, y asi un pedido corto
+# se intercala con uno largo en vez de esperar a que termine.
+_TURNO = threading.Lock()
+
+
 def _armar(caso: Caso, desembolso: date, cuotas: int, monto: D) -> dict:
-    prod = replace(casos.agro()[0], monto=monto, plazo_dias=30 * cuotas)
+    with _TURNO:
+        return _armar_sin_turno(caso, desembolso, cuotas, monto)
+
+
+def _armar_sin_turno(caso: Caso, desembolso: date, cuotas: int, monto: D) -> dict:
+    prod = replace(casos.agro()[0], monto=monto, plazo_dias=30 * cuotas, factor_asesor=caso.factor)
     fechas = F.fechas_pago(desembolso, cuotas, prod.dias_periodo)
     ingresos = perfiles.pronosticar(caso.perfil, caso.cliente.ventas_ref, fechas)
     base = d.utilidad_neta(ingresos.p50, caso.cliente)
@@ -156,23 +168,39 @@ def buscar_palancas(caso: Caso, meses: int = 6, maximo: int = 5) -> List[dict]:
 
 
 def montos_maximos(caso: Caso, paso: int = 50) -> Dict[str, int]:
-    """Palanca de bajar el monto: mayor monto que sirve con la misma fecha y plazo (0 = ninguno)."""
-    maximos = {"robusto": 0, "determinista": 0, "cuota fija": 0}
-    for monto in range(int(caso.monto), 0, -paso):
-        r = _armar(caso, caso.desembolso, caso.cuotas, D(monto))
-        for tipo, previo in maximos.items():
-            if not previo and _sirve(r, tipo):
-                maximos[tipo] = monto
-        if all(maximos.values()):
-            break
+    """Palanca de bajar el monto: mayor monto que sirve con la misma fecha y plazo (0 = ninguno).
+
+    Busca por mitades, suponiendo que si un monto sirve tambien sirven los menores (salvo los muy
+    pequenos). Asi son unas 10 pruebas por tipo de plan en vez de recorrer todos los montos.
+    """
+    montos = list(range(int(caso.monto), 0, -paso))          # de mayor a menor
+    probados: Dict[int, dict] = {}
+
+    def sirve(i: int, tipo: str) -> bool:
+        if i not in probados:
+            probados[i] = _armar(caso, caso.desembolso, caso.cuotas, D(montos[i]))
+        return _sirve(probados[i], tipo)
+
+    maximos = {}
+    for tipo in ("robusto", "determinista", "cuota fija"):
+        bajo, alto = 0, len(montos)                          # primer indice que sirve
+        while bajo < alto:
+            medio = (bajo + alto) // 2
+            if sirve(medio, tipo):
+                alto = medio
+            else:
+                bajo = medio + 1
+        maximos[tipo] = montos[bajo] if bajo < len(montos) else 0
     return maximos
 
 
-def correr(cid: str, monto=None, con_palancas: bool = True) -> dict:
-    caso = CASOS[cid]
-    r = _armar(caso, caso.desembolso, caso.cuotas, D(monto) if monto is not None else caso.monto)
-    if monto is not None:
-        caso = replace(caso, monto=D(monto))
+def correr(cid: str, monto=None, con_palancas: bool = True, cuotas: int = None,
+           desembolso: date = None, factor=None) -> dict:
+    """Corre un caso; monto, cuotas, desembolso y factor permiten probar cambios sobre la solicitud."""
+    cambios = {"monto": None if monto is None else D(str(monto)), "cuotas": cuotas, "desembolso": desembolso,
+               "factor": None if factor is None else D(str(factor))}
+    caso = replace(CASOS[cid], **{k: v for k, v in cambios.items() if v is not None})
+    r = _armar(caso, caso.desembolso, caso.cuotas, caso.monto)
     prod, esc = r["prod"], r["escenarios"]
     r["caso"] = caso
     r["variabilidad"] = variabilidad(r["ingresos"].p50)
