@@ -7,12 +7,12 @@ CP-01,robusto,-,False,,,,,,,False,True
 CP-02,cuota fija,base (P50),True,0.0,0.0,9.3,1103.29,27.51,0.1331,True,True
 CP-02,cuota fija,adverso (choque),True,0.0,0.0,9.3,1103.29,27.51,0.1331,True,True
 CP-02,cuota fija,estres (P10),True,0.0,2.0,9.3,1103.29,27.51,0.1331,True,True
-CP-02,determinista,base (P50),True,0.0,0.0,17.2,750.78,27.51,0.1001,False,False
-CP-02,determinista,adverso (choque),True,0.0,1.0,17.2,750.78,27.51,0.1001,False,False
-CP-02,determinista,estres (P10),True,0.0,7.0,17.2,750.78,27.51,0.1001,False,False
-CP-02,robusto,base (P50),True,0.0,0.0,17.1,784.28,27.51,0.1076,False,False
-CP-02,robusto,adverso (choque),True,0.0,0.0,17.1,784.28,27.51,0.1076,False,False
-CP-02,robusto,estres (P10),True,0.0,6.0,17.1,784.28,27.51,0.1076,False,False
+CP-02,determinista,base (P50),True,0.0,0.0,17.2,750.78,27.51,0.1001,False,True
+CP-02,determinista,adverso (choque),True,0.0,1.0,17.2,750.78,27.51,0.1001,False,True
+CP-02,determinista,estres (P10),True,0.0,7.0,17.2,750.78,27.51,0.1001,False,True
+CP-02,robusto,base (P50),True,0.0,0.0,17.1,784.28,27.51,0.1076,False,True
+CP-02,robusto,adverso (choque),True,0.0,0.0,17.1,784.28,27.51,0.1076,False,True
+CP-02,robusto,estres (P10),True,0.0,6.0,17.1,784.28,27.51,0.1076,False,True
 CP-04,cuota fija,base (P50),True,0.0,0.0,25.8,154.99,27.51,0.1875,True,True
 CP-04,cuota fija,adverso (choque),True,0.0,0.0,25.8,154.99,27.51,0.1875,True,True
 CP-04,cuota fija,estres (P10),True,0.0,4.0,25.8,154.99,27.51,0.1875,True,True

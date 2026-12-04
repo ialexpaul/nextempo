@@ -73,7 +73,6 @@ def test_lo_recomendado_concilia(resultados):
             assert r["conciliacion"]["cuota fija" if codigo == "fija" else codigo] == []
 
 
-@pytest.mark.xfail(reason="optimizer.py: en 12 cuotas la ultima sale negativa; pendiente de Alex")
 def test_doce_cuotas_concilia(resultados):
     r = resultados["CP-02"]
     assert r["conciliacion"]["determinista"] == [] and r["conciliacion"]["robusto"] == []

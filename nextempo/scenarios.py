@@ -16,9 +16,10 @@ def evaluar(prod: Producto, plan: Plan, u: Sequence[float]) -> Dict[str, float]:
     for xt, ut in zip(x, u):
         cum += xt - ut
         deficit = max(deficit, cum)               # cuanto cae por debajo de la reserva
-        if xt > ft * ut + 1e-9:
+        tope = ft * max(ut, 0.0)                  # con perdida el tope es cero, no negativo
+        if xt > tope + 1e-9:
             sobre += 1
-            exceso += xt - ft * ut
+            exceso += xt - tope
     return {
         "deficit": round(deficit, 2),
         "cuotas_sobre_tope": sobre,
